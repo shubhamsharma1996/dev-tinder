@@ -15,6 +15,16 @@ const students = [
   { id: 3, name: "Alice Johnson", age: 19 },
 ];
 
+const checkAuthentication = (req, res, next) => {
+  const token = req.headers.authorization;
+
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  req.user = { id: 1, name: "John Doe" };
+  next();
+};
+
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
@@ -44,6 +54,24 @@ app.delete("/students/:id", (req, res) => {
   }
   const newStudents = students.filter((s) => s.id !== parseInt(req.params.id));
   res.json({ message: "Student deleted successfully", students: newStudents });
+});
+
+app.get("/profile", checkAuthentication, (req, res) => {
+  res.json({ message: "User data retrieved successfully", user: req.user });
+});
+
+app.get("/user", (req, res, next) => {
+  const user = null; // Simulating a scenario where user data is not found
+  if (!user) {
+    const err = new Error("User not found");
+    return next(err);
+  }
+
+  res.json(user);
+});
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).send("Something went wrong!");
 });
 
 app.listen(3000, () => {
