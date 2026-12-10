@@ -16,13 +16,8 @@ app.use(express.json());
  */
 app.post("/signup", async (req, res) => {
   try {
-    const { firstName, lastName, email, number, age } = req.body;
     const newUser = new UserModel({
-      firstName,
-      lastName,
-      email,
-      number,
-      age,
+      ...req.body,
     });
     await newUser.save();
     res.status(201).json({ message: "User created successfully" });
@@ -95,7 +90,9 @@ app.get("/getUserByQuery", async (req, res) => {
 app.patch("/user/:id", async (req, res) => {
   try {
     const id = req.params.id;
-    const updateUser = await UserModel.findByIdAndUpdate(id, req.body);
+    const updateUser = await UserModel.findByIdAndUpdate(id, req.body, {
+      runValidators: true,
+    });
     if (!updateUser) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -120,7 +117,7 @@ app.patch("/user", async (req, res) => {
     const updatedUser = await UserModel.findOneAndUpdate(
       { email },
       updatedData,
-      { returnDocument: "after" },
+      { returnDocument: "after", runValidators: true },
     );
     if (!updatedUser) {
       return res.status(404).json({ message: "User not found" });
